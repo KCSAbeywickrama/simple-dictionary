@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Word Explanation</title>
+    <link rel="stylesheet" href="result.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="lookup" aria-live="polite">
+        <p class="eyebrow">Simple Dictionary</p>
+        <h1 id="word">Looking up...</h1>
+        <p id="phonetic" class="phonetic" hidden></p>
+
+        <div id="status" class="status">Fetching definition</div>
+
+        <article id="result" class="result" hidden>
+          <p id="partOfSpeech" class="part-of-speech"></p>
+          <p id="definition" class="definition"></p>
+          <blockquote id="example" class="example" hidden></blockquote>
+          <div id="synonymGroup" class="synonym-group" hidden>
+            <h2>Synonyms</h2>
+            <ul id="synonyms" class="synonyms"></ul>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script src="result.js"></script>
+  </body>
+</html>

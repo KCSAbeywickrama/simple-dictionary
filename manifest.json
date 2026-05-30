@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Simple Dictionary",
+  "description": "Explain a selected English word using a lightweight dictionary lookup.",
+  "version": "1.0.0",
+  "permissions": ["contextMenus"],
+  "host_permissions": ["https://api.dictionaryapi.dev/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
