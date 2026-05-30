@@ -1,5 +1,4 @@
 const params = new URLSearchParams(window.location.search);
-const selectedWord = params.get("word") || "";
 
 const elements = {
   word: document.querySelector("#word"),
@@ -13,31 +12,14 @@ const elements = {
   synonyms: document.querySelector("#synonyms")
 };
 
-renderLoading(selectedWord);
+const result = parseResult(params.get("result"));
 
-chrome.runtime.sendMessage(
-  {
-    type: "lookup-word",
-    word: selectedWord
-  },
-  (response) => {
-    if (chrome.runtime.lastError) {
-      renderError("network_error", selectedWord);
-      return;
-    }
-
-    if (response?.error) {
-      renderError(response.error, response.word || selectedWord);
-      return;
-    }
-
-    renderResult(response);
-  }
-);
-
-function renderLoading(word) {
-  elements.word.textContent = word || "No word selected";
-  elements.status.textContent = "Fetching definition";
+if (result?.error) {
+  renderError(result.error, result.word);
+} else if (result?.definition) {
+  renderResult(result);
+} else {
+  renderError("network_error", "");
 }
 
 function renderResult(result) {
@@ -103,4 +85,16 @@ function renderSynonyms(synonyms) {
 
   elements.synonyms.append(fragment);
   elements.synonymGroup.hidden = false;
+}
+
+function parseResult(encodedResult) {
+  if (!encodedResult) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(encodedResult);
+  } catch {
+    return null;
+  }
 }

@@ -11,39 +11,29 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-chrome.contextMenus.onClicked.addListener((info) => {
+chrome.contextMenus.onClicked.addListener(async (info) => {
   if (info.menuItemId !== MENU_ID) {
     return;
   }
 
-  const resultUrl = chrome.runtime.getURL(
-    `result.html?word=${encodeURIComponent(normalizeSelection(info.selectionText || ""))}`
-  );
+  let result;
+
+  try {
+    result = await lookupWord(info.selectionText || "");
+  } catch {
+    result = {
+      word: normalizeSelection(info.selectionText || ""),
+      error: "network_error"
+    };
+  }
 
   chrome.windows.create({
-    url: resultUrl,
+    url: buildResultUrl(result),
     type: "popup",
     width: RESULT_WINDOW_WIDTH,
     height: RESULT_WINDOW_HEIGHT,
     focused: true
   });
-});
-
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type !== "lookup-word") {
-    return false;
-  }
-
-  lookupWord(message.word)
-    .then(sendResponse)
-    .catch(() => {
-      sendResponse({
-        word: normalizeSelection(message.word || ""),
-        error: "network_error"
-      });
-    });
-
-  return true;
 });
 
 async function lookupWord(selection) {
@@ -76,6 +66,14 @@ async function lookupWord(selection) {
 
   const entries = await response.json();
   return formatDictionaryResult(word, entries);
+}
+
+function buildResultUrl(result) {
+  const params = new URLSearchParams({
+    result: JSON.stringify(result)
+  });
+
+  return chrome.runtime.getURL(`result.html?${params.toString()}`);
 }
 
 function normalizeSelection(selection) {
